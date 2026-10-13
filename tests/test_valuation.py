@@ -21,7 +21,7 @@ def test_cyh_decisions_are_recorded_in_config():
     cyh = SUBJECTS["CYH"]
     assert len(cyh.peers) == 3 and "game the threshold" in cyh.comps_caveat
     assert len(cyh.precedent_deals) == 1 and math.isnan(cyh.precedent_deals[0].target_ebitda_proxy_usd_mm)
-    assert any("retracted" in n for n in cyh.notes)
+    assert any("No fixed 8-12% WACC range" in n for n in cyh.notes)
 
 
 def test_required_fields_exclude_inventory():

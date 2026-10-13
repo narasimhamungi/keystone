@@ -11,14 +11,13 @@ independent of ValuationLab.
 
 PERIOD ALIGNMENT: CreditRiskLab is asked about the SAME fiscal year Trellis
 resolved, at Trellis's own known `filed` date for that year -- not a generic
-days-after-year-end guess. That guess was the actual bug behind Party City's
-first period-mismatch result: its FY2022 10-K wasn't filed until 2024-03-28
-(bankruptcy-related, ~14 months late), so a fixed 150-day buffer asked
+days-after-year-end guess. Party City's FY2022 10-K wasn't filed until 2024-03-28
+(bankruptcy-related, ~14 months late), so a fixed 150-day buffer would ask
 CreditRiskLab about a period that, at that point in time, genuinely didn't
 exist anywhere yet. Several training issuers are also delisted and stopped
 filing years before their last observed period -- as_of_today() would
-correctly return None for those (see credit_domain_screen's earlier finding
-on JCP/FTR/REV/PRTY/BBBY/RAD/TOYS), which is why this asks about each
+correctly return None for those (JCP/FTR/REV/PRTY/BBBY/RAD/TOYS, see
+run_domain_screen_experiment.py), which is why this asks about each
 issuer's own last known period instead. cross_spine_tieout's own period check
 is still the final safety net if even the exact filed date guess is wrong.
 
@@ -50,12 +49,10 @@ def trellis_base_row(cik: int) -> tuple[dict | None, int | None, date | None]:
     """Returns (row, fiscal_year, latest_filed). latest_filed is the max
     `filed` date across any FY observation whose period_end falls in that
     year -- the actual date Trellis's own data says the period became
-    knowable, not a generic days-after-year-end guess. Fixes a real bug
-    found on live data: Party City's FY2022 10-K wasn't filed until
-    2024-03-28 (a bankruptcy-related ~14-month delay), so a fixed 150-day
-    buffer asked CreditRiskLab about a period that, at that point in time,
-    genuinely didn't exist anywhere yet -- both spines were right; the
-    heuristic asking the question was wrong."""
+    knowable, not a generic days-after-year-end guess: Party City's FY2022
+    10-K wasn't filed until 2024-03-28 (a bankruptcy-related ~14-month
+    delay), so a fixed 150-day buffer would ask CreditRiskLab about a period
+    that, at that point in time, genuinely didn't exist anywhere yet."""
     observations = fetch_all(cik)
     result = build_annual_table(observations)
     if not result.table:

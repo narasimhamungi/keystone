@@ -134,8 +134,8 @@ def test_cash_corruption_shifts_all_three_methods_by_identical_dollar_amount():
 
 
 def test_zero_precedent_price_is_accepted_not_treated_as_missing(clean, clean_ranges):
-    """CYH, found live: a deal implying equity <= 0 is floored to $0 upstream. The first
-    version rejected any price <= 0 as 'missing input'."""
+    """CYH, found live: a deal implying equity <= 0 is floored to $0 upstream, and $0
+    must not be rejected as 'missing input'."""
     ac = convergence_diagnostic(clean_ranges, dcf_result=clean["dcf"], comps_result=clean["comps"],
                                 precedent_prices=[0.0])
     assert ac.conclusion is not None

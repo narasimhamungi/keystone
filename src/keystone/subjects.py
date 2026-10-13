@@ -99,9 +99,9 @@ CYH = SubjectConfig(
     precedent_caveat=("Kept at one deal by decision: hospital-system M&A rarely discloses target "
                       "financials (HCA's 10-K gives bolt-on prices with no target revenue). "
                       "CYH's own divestiture prices are the best source for a future pass."),
-    notes=("The 8-12% WACC range once used for CYH was retracted: it rested on an unverified "
-           "distress-yield claim, and the one bond quote found (10.875% secured notes due 2032 "
-           "at a 6.90% yield, illiquid, undated) contradicts it.",),
+    notes=("No fixed 8-12% WACC range for CYH: it would rest on an unverified distress-yield "
+           "claim, and the one bond quote found (10.875% secured notes due 2032 at a 6.90% "
+           "yield, illiquid, undated) contradicts it.",),
 )
 
 SUBJECTS: dict[str, SubjectConfig] = {"JNJ": JNJ, "CYH": CYH}

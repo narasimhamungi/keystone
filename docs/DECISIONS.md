@@ -1,8 +1,7 @@
 # Decisions and findings
 
-Why Keystone is built the way it is, and the upstream bugs that building it exposed. Each
-decision states what was chosen, what was rejected, and why. Most were earned on live data,
-not designed up front.
+Why Keystone is built the way it is, and the upstream fixes it depends on. Each decision
+states what was chosen, what was rejected, and why; most rest on evidence from live data.
 
 ## Scope
 
@@ -14,9 +13,9 @@ capital), so the decline is structural, not a policy preference.
 
 **Out of the automated core:** sum-of-the-parts, market-implied residual, catalysts, deal
 analysis (DealLab) and investment ratings (EquityResearch). Each needs hand-sourced,
-per-company research. EquityResearch was in scope until reading its report script showed
-every gate input is a hand-written thesis (its own J&J report calls the solvency gate with
-an empty placeholder).
+per-company research. EquityResearch is excluded because every gate input in its report
+script is a hand-written thesis (its J&J report calls the solvency gate with an empty
+placeholder).
 
 ## Architecture
 
@@ -26,15 +25,17 @@ the code and destroy the one property that makes the tie-out and the verdict mea
 agreement between independently resolved numbers.
 
 **One code path for every subject.** A company is data (`subjects.py`: peers, CAPM inputs,
-sourced deals, dated market prices), never code. J&J's frozen ValuationLab snapshot was
-retired to a test fixture: it predated the Trellis fixes and carried a stale cost of debt.
+sourced deals, dated market prices), never code. J&J's frozen ValuationLab snapshot is
+used only as a test fixture: it predates the Trellis v0.2.0 fixes and carries a stale
+cost of debt.
 
 **Replay caches raw Trellis observations, not finished tables.** A replay re-runs Trellis's
 own resolution, so a change in Trellis between run and replay is reported, not hidden.
 
 **Pinned upstream tags.** Trellis, ValuationLab and CreditRiskLab at v0.2.x, Bridgework at
-v1.0.0. An upstream change reaches a verdict only through a deliberate re-pin. The first
-clean install from the tags found a real bug no editable install could (below).
+v1.0.0. An upstream change reaches a verdict only through a deliberate re-pin. Validation
+includes a clean install from the tags, which catches packaging errors an editable install
+hides (CreditRiskLab v0.2.1, below).
 
 **Report rendered only from the manifest.** One Markdown file per run: byte-identical on
 re-render, readable on GitHub, diffable across runs.
@@ -44,9 +45,9 @@ irreproducible and raises licensing questions free sources don't settle.
 
 ## The verdict
 
-**Retired: "market price below the lowest valuation".** Under limited liability, any heavily
+**Rejected: "market price below the lowest valuation".** Under limited liability, any heavily
 indebted company has some method floored at $0, after which that test can never fire. It
-returned UNDERCUTS for CYH by construction, not evidence.
+would return UNDERCUTS for CYH by construction, not evidence.
 
 **Adopted: credit versus the equity cushion.** Credit is elevated when the PD exceeds 2x the
 population default rate; the market is stressed when equity is under 25% of enterprise value
@@ -61,9 +62,9 @@ flips inside that band is labelled fragile, not presented as a finding.
   parameters as optional and silently skips those checks without them; Keystone always
   passes all six.
 - **Precedent needs at least two deals.** One deal gives a zero-width range and a 1.0x
-  spread, and was chosen as the anchor, the most trusted method (found on CYH).
+  spread, which would make it the anchor, the most trusted method (seen on CYH).
 - **WACC grid centred on the computed WACC, +/-1pp**, for every subject. A fixed 8-12% range
-  for CYH was retracted: it rested on an unverified distress-yield claim, and the one bond
+  for CYH is rejected: it would rest on an unverified distress-yield claim, and the one bond
   quote found (10.875% secured notes due 2032 at a 6.90% yield) contradicts it.
 - **Equity floored at $0, unfloored value disclosed.** CYH's one precedent deal implied
   -$11.23/share; the floor applies limited liability, the caveat keeps the finding.
@@ -86,9 +87,9 @@ flips inside that band is labelled fragile, not presented as a finding.
   recalibration has no reusable calibrator for an unseen issuer, and at 10 defaults it would
   fall back to Platt scaling anyway.
 
-## Upstream bugs found by building Keystone
+## Upstream fixes Keystone depends on
 
-| Repo | Bug | Found on | Fixed in |
+| Repo | Issue | Exercised by | Fixed in |
 |---|---|---|---|
 | CreditRiskLab | EBIT derived as pretax + interest when OperatingIncomeLoss was untagged: 31% too high for J&J (litigation charges) | J&J tie-out | v0.2.0 |
 | CreditRiskLab | Missing R&D blocked the gross-profit EBIT path | RAD, NKE tie-out | v0.2.0 |

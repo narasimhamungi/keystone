@@ -1,8 +1,8 @@
 """test_cross_spine_tieout.py — Trellis side is REAL J&J data (ValuationLab's
 committed snapshot). CreditRiskLab side is a hand-built dict in the exact
 shape as_of_snapshot() returns (verified by reading point_in_time.py), NOT a
-live CreditRiskLab ingestion: that needs EDGAR, which this sandbox can't
-reach. run_tieout_experiment.py does the live version."""
+live CreditRiskLab ingestion, which needs EDGAR. scripts/run_universe_tieout.py
+does the live version."""
 from datetime import date
 
 import pytest
@@ -81,12 +81,10 @@ def test_missing_on_one_side_is_unverified_not_a_pass(jnj_trellis):
 
 
 def test_missing_on_both_sides_is_not_treated_as_a_disagreement(jnj_trellis):
-    """Regression test for a real bug: the status assignment used to check
-    only whether Trellis's value was None, so MISSING_TRELLIS fired even when
-    CreditRiskLab was ALSO None -- 'both spines agree the data isn't there'
-    was indistinguishable from 'CreditRiskLab found something Trellis
-    missed'. Found by re-examining a live scan before building a fix on top
-    of an unconfirmed asymmetry."""
+    """Checking only whether Trellis's value is None would fire MISSING_TRELLIS
+    even when CreditRiskLab is ALSO None -- making 'both spines agree the data
+    isn't there' indistinguishable from 'CreditRiskLab found something Trellis
+    missed'."""
     row = dict(jnj_trellis[0])
     row["long_term_debt"] = None
     result = tie_out(row, jnj_trellis[1], _crl_snapshot_from(row, long_term_debt=None))

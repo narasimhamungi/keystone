@@ -1,41 +1,22 @@
-"""run_domain_screen_experiment.py — v2, fixed against the first live run's output.
+"""run_domain_screen_experiment.py — the credit domain screen and PD on live data.
 
-What the v1 run found and why it needed fixing (not a live-data fluke — a real
-bug in this script, confirmed by reading CreditRiskLab's own CLI):
+Training panel: built with CreditRiskLab's own `build_panel(issuers, fundamentals)`,
+which iterates each issuer's historical observation window (2015-2024, from
+universe.yaml). An as-of-today snapshot is right for a CANDIDATE (screen a company
+as of now) and wrong for TRAINING: most of the 10 defaulted issuers stopped filing
+years ago post-bankruptcy (JCP, FTR, REV, PRTY, BBBY, RAD, TOYS have no visible
+snapshot as of today), so the panel would silently shrink to 8 of 15 issuers.
 
-    v1 built the training panel with `as_of_snapshot(long_frame, as_of_today())`
-    for every issuer, training rows included. That's correct for a CANDIDATE
-    (screen a company as of now) and wrong for TRAINING (most of the 10
-    defaulted issuers stopped filing years ago post-bankruptcy — JCP, FTR, REV,
-    PRTY, BBBY, RAD, TOYS all came back "no visible snapshot as of today", and
-    the training panel silently shrank to 8/15 issuers, 7/10 of them missing
-    entirely from the defaulted side). Confirmed by reading cli.py's own
-    `cmd_run`: the real pipeline builds training rows via
-    `build_panel(issuers, fundamentals)`, which iterates each issuer's actual
-    historical observation window (2015-2024, from universe.yaml), not "today".
-    Fixed below by calling that function directly instead of re-deriving a
-    worse version of it. Verified offline (no network) against CreditRiskLab's
-    own synthetic demo data before shipping this back: build_panel's output
-    feeds compute_training_ranges cleanly, 108 synthetic rows, all 12 features
-    populated on every row.
+Banks: JPM/BAC/WFC are reported as a clean decline, not a stack trace. `wc_ta` needs
+current_assets/current_liabilities, concepts that don't map onto a bank's balance
+sheet the way they do a non-financial's -- live evidence for exactly the exclusion
+Trellis's SIC gate already encodes.
 
-    v1 also crashed ("FAILED: ... missing required feature 'wc_ta'") on JPM/
-    BAC/WFC instead of reporting a clean decline. That's not a bug to hide —
-    `wc_ta` needs current_assets/current_liabilities, concepts that don't map
-    cleanly onto a bank's balance sheet the way they do a non-financial's. It's
-    live evidence for exactly the exclusion Trellis's SIC gate already encodes.
-    Fixed to report it as a decline, not a stack trace.
+PD: reported via credit_scoring.credit_read() (Keystone's score_new_issuer(), which
+CreditRiskLab does not provide), not just the domain verdict. Checked offline against
+CreditRiskLab's synthetic demo data: 108 rows, all 12 features populated.
 
-    v3 (this version): now reports a real PD via credit_scoring.credit_read(),
-    not just the domain verdict. Everything before this used the gate alone —
-    whether a PD would be shown at all — with nothing behind it producing an
-    actual number. score_new_issuer() didn't exist anywhere in CreditRiskLab;
-    it's new code, built and offline-verified against CreditRiskLab's own
-    synthetic demo data before being wired in here.
-
-Still needs SEC EDGAR access — run where Trellis/CreditRiskLab already reach
-it (your local environment). The sandbox that wrote this can't run it: 403 on
-data.sec.gov through that environment's egress proxy.
+Needs SEC EDGAR access for both Trellis and CreditRiskLab.
 
 Setup: pip install -e /path/to/CreditRiskLab   (or Trellis-backed via the
 existing trellis_adapter, if Trellis is also installed alongside it)
@@ -129,9 +110,9 @@ def _print_position_detail(ticker: str, read) -> None:
     """Where inside each feature's range the subject actually sits — 0% is at
     the training minimum, 100% at the training maximum. LOW-CONF marks a
     feature whose training range is bounded by CreditRiskLab's winsorization
-    cap on at least one side, not a real company extreme (found on an earlier
-    live run: debt_ebitda/interest_cover came back [0.28, 50.00] and
-    [-50.00, 50.00] — 50/-50 is the cap, not an observed issuer)."""
+    cap on at least one side, not a real company extreme (on live data
+    debt_ebitda/interest_cover span [0.28, 50.00] and [-50.00, 50.00] —
+    50/-50 is the cap, not an observed issuer)."""
     verdict = read.domain_verdict
     if verdict is None:
         print(f"\n  {ticker}: cannot show position detail — {read.incomplete_reason}")

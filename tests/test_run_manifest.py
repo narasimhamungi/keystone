@@ -87,8 +87,8 @@ def _no_direct_url(real_distribution):
 def test_provenance_fallback_recovers_the_commit_from_a_git_checkout(tmp_path):
     """Regression for a real Windows install where pip wrote no PEP 610 record. The
     fallback locates the package's own folder and reads its git HEAD. Builds its own git
-    repo, so the result doesn't depend on how this machine installed creditrisklab (the
-    first version assumed an editable checkout and failed against a pinned install)."""
+    repo, so the result doesn't depend on how this machine installed creditrisklab (an
+    editable checkout and a pinned install must both work)."""
     import importlib.metadata as md
     import subprocess
     from unittest import mock

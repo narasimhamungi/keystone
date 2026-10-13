@@ -1,11 +1,9 @@
 """test_credit_domain_screen.py
 
-IMPORTANT — fact discipline: this sandbox has no SEC EDGAR access (confirmed:
-https://data.sec.gov returns 403 through the egress proxy this environment
-uses). None of the numbers below came from CreditRiskLab's actual
-compute_ratios() run against real filings. They are hand-built, illustrative
-fixtures, constructed to be roughly directionally consistent with public
-information already gathered earlier in this project (J&J and Pfizer as
+IMPORTANT — fact discipline: none of the numbers below came from
+CreditRiskLab's actual compute_ratios() run against real filings. They are
+hand-built, illustrative fixtures, constructed to be roughly directionally
+consistent with public information (J&J and Pfizer as
 deep-investment-grade pharma; Community Health Systems' September 2026 credit
 profile — Debt/EBITDA ~5.8x, interest coverage ~1.1-1.3x, negative equity,
 Altman Z-score ~1.06 — found via web search, not computed by CreditRiskLab).
@@ -14,8 +12,7 @@ These tests validate the SCREEN'S LOGIC — does it correctly classify a value
 as in/out of a given range, does it raise on missing data, does it report the
 right driving features. They do NOT validate what CreditRiskLab would actually
 report for J&J, Pfizer, or CYH. Running that is the subject of
-run_domain_screen_experiment.py, which needs to run somewhere with real EDGAR
-access — this sandbox isn't it.
+run_domain_screen_experiment.py, which needs live EDGAR access.
 """
 import pytest
 

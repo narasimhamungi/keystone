@@ -1,5 +1,7 @@
 # Keystone
 
+[![CI](https://github.com/narasimhamungi/keystone/actions/workflows/ci.yml/badge.svg)](https://github.com/narasimhamungi/keystone/actions/workflows/ci.yml)
+
 **Does the equity market's pricing agree with a company's credit risk — and can every number behind that answer be traced and reproduced?**
 
 Keystone runs one company through four independently built tools — [Trellis](https://github.com/narasimhamungi/trellis) (SEC XBRL ingestion and forecast), [ValuationLab](https://github.com/narasimhamungi/valuationlab) (DCF, trading comps, precedent transactions), [CreditRiskLab](https://github.com/narasimhamungi/CreditRiskLab) (default probability) and [Bridgework](https://github.com/narasimhamungi/bridgework) (Shapley attribution) — and cross-examines their answers instead of just collecting them.
@@ -8,7 +10,7 @@ Keystone runs one company through four independently built tools — [Trellis](h
 
 - **A credit read** from CreditRiskLab's own EDGAR ingestion: a domain screen (does this company resemble the training population at all?), a PD, and Altman Z''.
 - **A valuation** from three methods, each with its range, caveats, and a measured reason if it is ruled out. No method is averaged into another; if none passes every check, Keystone says so rather than picking one.
-- **A cross-spine data tie-out.** Trellis and CreditRiskLab ingest EDGAR independently. Keystone checks that they agree, field by field, on every input the valuation uses. Across CreditRiskLab's 15-company training panel this check found and fixed five real ingestion bugs; 14 of 15 companies now verify, and the 15th (Revlon) is a documented scope difference in an interest measure Trellis deliberately doesn't accept.
+- **A cross-spine data tie-out.** Trellis and CreditRiskLab ingest EDGAR independently. Keystone checks that they agree, field by field, on every input the valuation uses. Across CreditRiskLab's 15-company training panel, 14 of 15 companies verify; the 15th (Revlon) is a documented scope difference in an interest measure Trellis deliberately doesn't accept. The five upstream ingestion fixes this check depends on are listed in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 - **A verdict:** do credit and market pricing agree? Credit is *elevated* when the PD exceeds 2x the population default rate. The market is *stressed* when equity is under 25% of enterprise value — a cushion an ordinary recession-sized fall in enterprise value would erase. Every verdict reports whether it survives nearby thresholds (cushion 15–35%, PD multiple 1.5–3x).
 - **A Markdown report and a manifest.** The manifest records package versions and commits, every parameter and dated market price, and sha256 hashes of cached EDGAR data. The report is rendered only from the manifest, and every run can be replayed offline, exactly.
 
@@ -27,7 +29,7 @@ Live runs of the packaged pipeline, installed clean from the pinned upstream tag
 
 Sample reports: [`docs/reports/JNJ.md`](docs/reports/JNJ.md), [`docs/reports/CYH.md`](docs/reports/CYH.md).
 
-Taking CYH end to end surfaced about a dozen real bugs no J&J run could have, each fixed at its source in the upstream repos: a missing 2024 XBRL interest tag that silently zeroed the cost of debt, a tax rate averaged over loss years (one at 329%), a single precedent deal accepted as a valuation anchor, and more. The first clean install from the pinned tags found one more: CreditRiskLab located its model configuration by a source-checkout path that doesn't exist in an installed package — fixed in v0.2.1 by shipping the configuration inside the package.
+CYH exercises cases a J&J run cannot: a 2024 XBRL interest tag without which the cost of debt silently falls to zero, a tax rate that a plain mean over loss years pushes to 329%, a single precedent deal that would otherwise be accepted as a valuation anchor. Each is handled at its source in the upstream repos, at the pinned tags; validation includes a clean install from those tags, which is why CreditRiskLab v0.2.1 ships its model configuration inside the package.
 
 ## Usage
 
@@ -50,4 +52,4 @@ A live run needs `CREDITRISKLAB_SEC_UA` and `TRELLIS_USER_AGENT` set (e.g. in `.
 - **Market data is cited, dated snapshots**, recorded in every manifest, not a live feed: results must be traceable to the prices used and reproducible.
 - **Out of the automated core by design:** sum-of-the-parts, market-implied residuals, catalysts, deal analysis and investment ratings. Each needs hand-sourced, per-company research.
 
-Every design decision, and each upstream bug building Keystone exposed, is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every design decision, and the upstream fixes Keystone depends on, is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).

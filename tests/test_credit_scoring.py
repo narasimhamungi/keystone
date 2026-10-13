@@ -1,9 +1,8 @@
 """test_credit_scoring.py — against CreditRiskLab's own synthetic demo data
-(creditrisklab.synthetic), the same offline, no-network fixture used to
-verify credit_domain_screen.py earlier. Real code path (real fit(), real
-prior_correct()), synthetic company data, watermarked as such by
-CreditRiskLab's own synthetic module -- not live EDGAR, by design, same as
-before."""
+(creditrisklab.synthetic), the same offline, no-network fixture used for the
+domain screen. Real code path (real fit(), real prior_correct()), synthetic
+company data, watermarked as such by CreditRiskLab's own synthetic module --
+not live EDGAR, by design."""
 import pytest
 
 from creditrisklab.config import feature_names, load_model_config
@@ -124,12 +123,10 @@ def test_credit_read_explain_never_shows_pd_when_out_of_domain(panel, ranges):
 
 
 def test_credit_read_missing_feature_does_not_raise(panel, ranges):
-    """Regression test: an earlier version of run_domain_screen_experiment.py
-    called credit_read() without a try/except, on the (wrong) assumption that
-    a missing-feature subject would come back as an ordinary out-of-domain
-    CreditRead. It doesn't -- screen() raises IncompleteSubjectError, which
-    used to propagate straight out of credit_read() uncaught. This is the
-    fix: credit_read() must never raise for this case, for any caller."""
+    """A missing-feature subject makes screen() raise IncompleteSubjectError;
+    credit_read() must catch it and never raise for this case, for any caller
+    (a caller cannot assume it comes back as an ordinary out-of-domain
+    CreditRead)."""
     ratios = {k: v for k, v in _ratios_for_label(panel, 0).items() if k != "wc_ta"}
     read = credit_read(ratios, ranges, panel)  # must not raise
     assert read.domain_verdict is None

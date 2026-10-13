@@ -122,9 +122,9 @@ def convergence_diagnostic(
     if min(precedent_prices) < 0:
         # A NEGATIVE price is an adapter contract violation, not missing data: equity can't
         # be worth less than $0 (limited liability), so adapters floor at 0 and disclose the
-        # unfloored value. $0 itself IS allowed -- the first version rejected any price
-        # <= 0, which treated a genuine "equity is worthless at this deal multiple" result
-        # (CYH, found live) as if the input were missing.
+        # unfloored value. $0 itself IS allowed: rejecting any price <= 0 would treat a
+        # genuine "equity is worthless at this deal multiple" result (CYH, live) as if the
+        # input were missing.
         raise MissingMeasuredInputError(
             f"precedent_prices contains a negative price {precedent_prices!r} -- floor at 0 "
             f"upstream (limited liability) and disclose the unfloored value in the caveat.")
