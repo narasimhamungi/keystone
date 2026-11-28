@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "keystone"
 version = "0.1.0"
-description = "Equity-credit coherence check: cross-examines a company's credit read, DCF, trading comps and precedent transactions, with a cross-spine data tie-out and exact offline replay."
+description = "Checks whether equity pricing agrees with credit risk: credit read, DCF, comps and precedents, a data tie-out between two SEC ingestions, and exact offline replay."
 requires-python = ">=3.10"
 # Every consumed repo is pinned to a tag (a locked scope decision): an upstream change can
 # only reach a Keystone verdict through a deliberate re-pin, never by tracking main.
@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "matplotlib>=3.7"]
 
 [project.scripts]
 keystone = "keystone.__main__:main"
