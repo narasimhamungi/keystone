@@ -10,10 +10,10 @@ requires-python = ">=3.10"
 # Every consumed repo is pinned to a tag (a locked scope decision): an upstream change can
 # only reach a Keystone verdict through a deliberate re-pin, never by tracking main.
 dependencies = [
-    "trellis @ git+https://github.com/narasimhamungi/trellis.git@v0.2.0",
-    "valuationlab @ git+https://github.com/narasimhamungi/valuationlab.git@v0.2.0",
-    "creditrisklab @ git+https://github.com/narasimhamungi/CreditRiskLab.git@v0.2.1",
-    "bridgework @ git+https://github.com/narasimhamungi/bridgework.git@v1.0.0",
+    "trellis @ git+https://github.com/narasimhamungi/sec-three-statement-model.git@v0.2.0",
+    "valuationlab @ git+https://github.com/narasimhamungi/dcf-comps-valuation.git@v0.2.0",
+    "creditrisklab @ git+https://github.com/narasimhamungi/corporate-default-model.git@v0.2.1",
+    "bridgework @ git+https://github.com/narasimhamungi/variance-attribution.git@v1.0.0",
     "pandas>=2.0",
     "python-dotenv>=1.0",
 ]

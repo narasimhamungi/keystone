@@ -1,8 +1,8 @@
 # Does equity pricing agree with credit risk?
 
-[![CI](https://github.com/narasimhamungi/keystone/actions/workflows/ci.yml/badge.svg)](https://github.com/narasimhamungi/keystone/actions/workflows/ci.yml)
+[![CI](https://github.com/narasimhamungi/equity-credit-crosscheck/actions/workflows/ci.yml/badge.svg)](https://github.com/narasimhamungi/equity-credit-crosscheck/actions/workflows/ci.yml)
 
-Runs one company through four separately built tools and checks whether their answers agree: [Trellis](https://github.com/narasimhamungi/trellis) (SEC XBRL statements and forecast), [ValuationLab](https://github.com/narasimhamungi/valuationlab) (DCF, trading comps, precedent transactions), [CreditRiskLab](https://github.com/narasimhamungi/CreditRiskLab) (default probability) and [Bridgework](https://github.com/narasimhamungi/bridgework) (Shapley attribution of what moved a valuation). Every number in a run can be traced to a manifest and replayed offline. The Python package and CLI are `keystone`.
+Runs one company through four separately built tools and checks whether their answers agree: [sec-three-statement-model](https://github.com/narasimhamungi/sec-three-statement-model) (SEC XBRL statements and forecast), [dcf-comps-valuation](https://github.com/narasimhamungi/dcf-comps-valuation) (DCF, trading comps, precedent transactions), [corporate-default-model](https://github.com/narasimhamungi/corporate-default-model) (default probability) and [variance-attribution](https://github.com/narasimhamungi/variance-attribution) (Shapley attribution of what moved a valuation). Every number in a run can be traced to a manifest and replayed offline. The Python package and CLI are `keystone`.
 
 [![One-page overview](docs/overview.png)](docs/overview.pdf)
 
